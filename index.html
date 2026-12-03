@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Kirat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful, a love letter that plays back
+   IDEA: a glacier-lake postcard book, each page a little game
+   PICTURE: their own photos as polaroids, puzzle tiles and memory cards
+   COLOUR and TYPE: Lake Louise turquoise + deep pine night + one hot-pink heart accent; Caveat handwriting + Nunito
+   LAYOUT: one centred card per level, progress hearts on top, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#dff4f4,#0c2230);--card:light-dark(#ffffffee,#12303fee);--ink:light-dark(#0f2a36,#eaf7f7);--soft:light-dark(#4d6b74,#a9c7cc);--lake:#2bb3bf;--pink:#ff4f87;--pine:#1d4b45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.bgimg{position:fixed;inset:0;background:url(p8.jpg) center/cover;filter:blur(14px) saturate(1.2);opacity:.35;transform:scale(1.1);z-index:0}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:18px max(4vw,14px) 40px}
+.hearts{display:flex;gap:10px;margin:4px 0 18px}
+.hearts i{width:22px;height:22px;display:block;background:var(--soft);opacity:.35;-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat;transition:.4s}
+.hearts i.on{background:var(--pink);opacity:1;transform:scale(1.15)}
+:root{--h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'/%3E%3C/svg%3E")}
+.card{width:min(560px,100%);background:var(--card);border-radius:26px;padding:clamp(20px,4vw,34px);box-shadow:0 20px 60px #0b2a3530;backdrop-filter:blur(6px);text-align:center}
+.step{display:none}.step.show{display:block;animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+h1,h2{font-family:Caveat,cursive;font-weight:700;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h1{font-size:clamp(44px,9vw,64px);color:var(--pink)}
+h2{font-size:clamp(34px,6vw,44px)}
+p{margin:6px auto 14px;max-width:44ch;color:var(--soft)}
+.btn{font:800 17px Nunito,sans-serif;border:0;border-radius:999px;padding:13px 26px;min-height:46px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c92e62;transition:transform .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #c92e62}
+.btn.ghost{background:transparent;color:var(--soft);box-shadow:none;font-weight:700;font-size:15px;padding:10px 14px}
+.btn:focus-visible,.tile:focus-visible,.mc:focus-visible,.lt:focus-visible{outline:3px solid var(--lake);outline-offset:3px}
+/* polaroids */
+.pol{position:relative;height:300px;margin:8px auto 22px;max-width:380px}
+.pol img{position:absolute;width:52%;aspect-ratio:3/4;object-fit:cover;border:8px solid #fff;border-bottom-width:30px;border-radius:4px;box-shadow:0 10px 26px #0003;left:24%;top:4%}
+.pol img:nth-child(1){transform:rotate(-12deg) translateX(-38%)}
+.pol img:nth-child(2){transform:rotate(9deg) translateX(38%)}
+.pol img:nth-child(3){transform:rotate(-2deg) translateY(4%)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.mc{aspect-ratio:3/4;perspective:700px;border:0;padding:0;background:none;cursor:pointer}
+.mc .in{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.f .in{transform:rotateY(180deg)}
+.mc .fr,.mc .bk{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
+.mc .bk{background:linear-gradient(150deg,var(--lake),var(--pine));display:grid;place-items:center}
+.mc .bk::after{content:"";width:40%;aspect-ratio:1;background:#fff;opacity:.9;-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat}
+.mc .fr{transform:rotateY(180deg);background:center/cover}
+.mc.m .fr{box-shadow:0 0 0 3px var(--pink)}
+/* slider */
+.board{position:relative;width:min(330px,100%);aspect-ratio:1;margin:14px auto;border-radius:14px;overflow:hidden;background:var(--pine)}
+.tile{position:absolute;width:33.333%;height:33.333%;border:2px solid var(--card);border-radius:10px;background-image:url(puzzle.jpg);background-size:300% 300%;transition:left .18s,top .18s;cursor:pointer;padding:0}
+/* tile number */.tile::after{content:attr(data-n);position:absolute;left:5px;top:3px;font:800 12px Nunito,sans-serif;color:#fff;background:#0f2a36aa;border-radius:6px;padding:0 5px;line-height:18px}
+.tile[data-n=""]::after{display:none}
+.peek{position:absolute;inset:0;background:url(puzzle.jpg) center/cover;opacity:0;transition:.3s;pointer-events:none}
+.board.pk .peek{opacity:1}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--soft)}
+/* word */
+.slots,.letters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.slot,.lt{width:44px;height:52px;border-radius:12px;display:grid;place-items:center;font:800 22px Nunito,sans-serif}
+.slot{border:2px dashed var(--lake);color:var(--ink)}
+.lt{border:0;background:var(--lake);color:#fff;cursor:pointer;box-shadow:0 4px 0 #1b7f88}
+.lt:disabled{opacity:.2;cursor:default}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* question */
+.qimg{width:min(260px,70%);aspect-ratio:3/4;object-fit:cover;border:8px solid #fff;border-bottom-width:34px;border-radius:4px;transform:rotate(-3deg);box-shadow:0 12px 30px #0003;margin:6px 0 14px}
+.ans{position:relative;min-height:150px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+#yes{transition:transform .25s}
+#no{background:#8aa3aa;box-shadow:0 6px 0 #5f777e;transition:transform .25s,left .25s,top .25s}
+#no.run{position:absolute}
+.err{min-height:56px;margin-top:10px;font:700 26px/1.1 Caveat,cursive;color:var(--pink)}
+/* finale */
+video{width:min(300px,80%);border-radius:18px;box-shadow:0 14px 34px #0004;display:block;margin:10px auto 16px;background:#000}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px}
+.gal img{flex:none;width:72%;max-width:300px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;scroll-snap-align:center}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.fx span{position:absolute;top:-30px;width:20px;height:20px;background:var(--pink);-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.board,.mem{touch-action:manipulation}
+@media(max-width:600px){
+  .wrap{padding:max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))}
+  .card{padding:20px 14px;border-radius:22px}
+  .pol{height:230px}.mem{gap:7px}
+  .slot,.lt{width:34px;height:44px;font-size:19px;border-radius:10px}
+  .slots,.letters{gap:5px}
+  .board{width:min(300px,100%)}
+  .ans{min-height:170px}
+  .btn{font-size:16px;padding:12px 22px}
+  p{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgimg"></div>
+<div class="fx" id="fx"></div>
+<div class="wrap">
+  <div class="hearts" id="hearts"><i></i><i></i><i></i><i></i></div>
+  <div class="card">
+
+    <section class="step show" id="s0">
+      <h1>Hi Kirat</h1>
+      <div class="pol"><img src="p2.jpg" alt=""><img src="p7.jpg" alt=""><img src="p3.jpg" alt=""></div>
+      <p>I made you a tiny puzzle book. Solve all three puzzles to unlock a very important question.</p>
+      <button class="btn" data-go="1">Let's play</button>
+    </section>
+
+    <section class="step" id="s1">
+      <h2>Puzzle 1: Find our pairs</h2>
+      <p>Flip the cards and match the photos of us.</p>
+      <div class="mem" id="mem"></div>
+      <div class="small" id="memInfo">Moves: 0</div>
+    </section>
+
+    <section class="step" id="s2">
+      <h2>Puzzle 2: Put us back together</h2>
+      <p>Tap a tile next to the empty spot to slide it. Rebuild our Lake Louise hike picture.</p>
+      <div class="board" id="board"><div class="peek"></div></div>
+      <div class="row">
+        <button class="btn ghost" id="peekBtn">Hold to peek</button>
+        <button class="btn ghost" id="shufBtn">Shuffle again</button>
+        <button class="btn ghost" id="helpBtn" hidden>Help me, I'm cute</button>
+      </div>
+      <div class="small" id="slInfo">Moves: 0</div>
+    </section>
+
+    <section class="step" id="s3">
+      <h2>Puzzle 3: Unscramble</h2>
+      <p>What are we, always? Tap the letters in order.</p>
+      <div class="slots" id="slots"></div>
+      <div class="letters" id="letters"></div>
+      <button class="btn ghost" id="clrBtn">Clear</button>
+    </section>
+
+    <section class="step" id="s4">
+      <h2>All solved. One last thing…</h2>
+      <img class="qimg" src="p4.jpg" alt="">
+      <h1 style="font-size:clamp(40px,8vw,56px)">I love you. Do you?</h1>
+      <div class="ans" id="ans">
+        <button class="btn" id="yes">Yes</button>
+        <button class="btn" id="no">No</button>
+      </div>
+      <div class="err" id="err"></div>
+    </section>
+
+    <section class="step" id="s5">
+      <h1>I knew it!</h1>
+      <p style="color:var(--ink)">I love you more, Kirat. Every lake, every late night, every selfie. You're my favourite person.</p>
+      <video id="vid" src="us.mp4" poster="poster.jpg" playsinline controls loop></video>
+      <div class="gal" id="gal"></div>
+      <button class="btn ghost" id="again">Play again</button>
+    </section>
+
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const photos=['p1.jpg','p2.jpg','p3.jpg','p4.jpg','p5.jpg','p6.jpg','p7.jpg','p8.jpg'];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function go(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('show'));
+  $('s'+n).classList.add('show');
+  document.querySelectorAll('#hearts i').forEach((h,i)=>h.classList.toggle('on',i<n));
+  if(n===1)initMem();if(n===2)initSlide();if(n===3)initWord();if(n===4)initQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+
+function burst(n=40){
+  const fx=$('fx');
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.style.left=Math.random()*100+'vw';
+    const z=12+Math.random()*22;s.style.width=s.style.height=z+'px';
+    s.style.animationDuration=(2.4+Math.random()*2.5)+'s';
+    s.style.animationDelay=Math.random()*.8+'s';
+    if(Math.random()<.35)s.style.background='#2bb3bf';
+    fx.appendChild(s);setTimeout(()=>s.remove(),6000);
+  }
+}
+
+/* Puzzle 1: memory */
+let first=null,lock=false,moves=0,found=0;
+function initMem(){
+  const pick=['p2.jpg','p5.jpg','p7.jpg','p4.jpg'];
+  const deck=shuffle([...pick,...pick]);
+  first=null;lock=false;moves=0;found=0;$('memInfo').textContent='Moves: 0';
+  $('mem').innerHTML=deck.map(p=>`<button class="mc" data-p="${p}" aria-label="card"><span class="in"><span class="bk"></span><span class="fr" style="background-image:url(${p})"></span></span></button>`).join('');
+  $('mem').querySelectorAll('.mc').forEach(c=>c.onclick=()=>flip(c));
+}
+function flip(c){
+  if(lock||c.classList.contains('f'))return;
+  c.classList.add('f');
+  if(!first){first=c;return}
+  moves++;$('memInfo').textContent='Moves: '+moves;
+  if(first.dataset.p===c.dataset.p){
+    first.classList.add('m');c.classList.add('m');first=null;found++;
+    if(found===4){$('memInfo').textContent='All matched! You remember everything.';burst(30);setTimeout(()=>go(2),1500)}
+  }else{
+    lock=true;const a=first;first=null;
+    setTimeout(()=>{a.classList.remove('f');c.classList.remove('f');lock=false},800);
+  }
+}
+
+/* Puzzle 2: sliding 3x3 */
+let st=[],sMoves=0,solved=false;
+function initSlide(){
+  st=[0,1,2,3,4,5,6,7,8];/* 8 = empty */
+  let e=8,prev=-1;
+  for(let k=0;k<60;k++){
+    const nb=neigh(e).filter(x=>x!==prev);const t=nb[Math.floor(Math.random()*nb.length)];
+    [st[e],st[t]]=[st[t],st[e]];prev=e;e=t;
+  }
+  sMoves=0;solved=false;$('slInfo').textContent='Moves: 0';$('helpBtn').hidden=true;
+  renderSlide();
+}
+function neigh(i){const r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);return o}
+function renderSlide(){
+  const b=$('board');b.querySelectorAll('.tile').forEach(t=>t.remove());
+  st.forEach((v,pos)=>{
+    if(v===8&&!solved)return;
+    const t=document.createElement('button');t.className='tile';t.dataset.n=solved?'':v+1;t.setAttribute('aria-label','tile '+(v+1));
+    t.style.left=(pos%3)*33.333+'%';t.style.top=Math.floor(pos/3)*33.333+'%';
+    t.style.backgroundPosition=`${(v%3)*50}% ${Math.floor(v/3)*50}%`;
+    t.onclick=()=>move(pos);b.insertBefore(t,b.firstChild);
+  });
+}
+function move(pos){
+  if(solved)return;const e=st.indexOf(8);
+  if(!neigh(e).includes(pos))return;
+  [st[e],st[pos]]=[st[pos],st[e]];sMoves++;$('slInfo').textContent='Moves: '+sMoves;
+  if(sMoves>=40)$('helpBtn').hidden=false;
+  if(st.every((v,i)=>v===i))winSlide();
+  renderSlide();
+}
+function winSlide(){solved=true;$('slInfo').textContent='Perfect! That\'s us.';burst(30);setTimeout(()=>go(3),1700)}
+const pk=$('peekBtn');
+['pointerdown'].forEach(ev=>pk.addEventListener(ev,()=>$('board').classList.add('pk')));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>pk.addEventListener(ev,()=>$('board').classList.remove('pk')));
+pk.addEventListener('contextmenu',e=>e.preventDefault());
+$('shufBtn').onclick=initSlide;
+$('helpBtn').onclick=()=>{st=[0,1,2,3,4,5,6,7,8];winSlide();renderSlide()};
+
+/* Puzzle 3: word */
+const WORD='TOGETHER';let typed=[];
+function initWord(){
+  typed=[];
+  let letters;do{letters=shuffle(WORD.split(''))}while(letters.join('')===WORD);
+  $('letters').innerHTML=letters.map((l,i)=>`<button class="lt" data-i="${i}">${l}</button>`).join('');
+  $('letters').querySelectorAll('.lt').forEach(b=>b.onclick=()=>{b.disabled=true;typed.push(b);drawSlots();check()});
+  drawSlots();
+}
+function drawSlots(){$('slots').innerHTML=WORD.split('').map((_,i)=>`<div class="slot">${typed[i]?typed[i].textContent:''}</div>`).join('')}
+function check(){
+  if(typed.length<WORD.length)return;
+  if(typed.map(b=>b.textContent).join('')===WORD){burst(30);setTimeout(()=>go(4),1300)}
+  else{const s=$('slots');s.classList.add('shake');setTimeout(()=>{s.classList.remove('shake');initWord()},500)}
+}
+$('clrBtn').onclick=initWord;
+
+/* The question */
+const errors=[
+  "Error 404: 'No' not found.",
+  "Hmm, wrong button, cutie.",
+  "Access denied. This heart is already taken.",
+  "kirat.exe has stopped pretending.",
+  "Are you sure? Think about all the snacks I buy you.",
+  "System detected a pout. Please try again.",
+  "That button is broken. Permanently.",
+  "Nice try. Yes is still waiting for you.",
+  "Warning: you're making me sad. Very sad. Look at my face.",
+  "Okay, the No button has left the chat."
+];
+let noCount=0;
+function initQ(){
+  noCount=0;const no=$('no'),yes=$('yes');
+  no.classList.remove('run');no.style.cssText='';no.textContent='No';no.hidden=false;
+  yes.style.transform='';$('err').textContent='';
+}
+$('no').onclick=e=>{
+  const no=$('no'),yes=$('yes'),ans=$('ans');
+  if(no.textContent==='Yes'){sayYes();return}
+  $('err').textContent=errors[noCount%errors.length];noCount++;
+  yes.style.transform=`scale(${Math.min(1+noCount*.18,2.4)})`;
+  no.style.transform=`scale(${Math.max(1-noCount*.08,.5)})`;
+  no.classList.add('run');
+  const W=ans.clientWidth-no.offsetWidth,H=ans.clientHeight-no.offsetHeight;
+  no.style.left=Math.max(0,Math.random()*W)+'px';no.style.top=Math.max(0,Math.random()*H)+'px';
+  if(noCount>=errors.length){no.textContent='Yes';no.style.background='var(--pink)';no.style.boxShadow='0 6px 0 #c92e62'}
+};
+$('yes').onclick=sayYes;
+function sayYes(){
+  go(5);document.querySelectorAll('#hearts i').forEach(h=>h.classList.add('on'));
+  burst(90);setTimeout(()=>burst(60),1200);
+  const v=$('vid');v.currentTime=0;v.play().catch(()=>{});
+}
+
+/* finale gallery */
+$('gal').innerHTML=photos.map(p=>`<img src="${p}" alt="" loading="lazy">`).join('');
+$('again').onclick=()=>{$('vid').pause();go(0)};
+}
+</script>
+</body>
+</html>
